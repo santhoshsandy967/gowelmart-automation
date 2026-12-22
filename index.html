@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOWELMART Automation - Macro Guide</title>
+<style>
+  :root{--navy:#1f4e78;--bg:#f5f7fa;--line:#d9e0e8;--ok:#1b7f3b;--bad:#b3261e;--info:#6b7280}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:#1b2430;background:var(--bg);line-height:1.55}
+  header{background:var(--navy);color:#fff;padding:28px 20px}
+  header h1{margin:0 0 4px;font-size:26px}
+  header p{margin:0;opacity:.85}
+  nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav .in{max-width:980px;margin:auto;display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px}
+  nav a{color:var(--navy);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px}
+  nav a:hover{background:#e8eef5}
+  main{max-width:980px;margin:auto;padding:20px}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:18px 0}
+  h2{margin:0 0 10px;color:var(--navy);font-size:21px}
+  h3{margin:18px 0 6px;font-size:16px}
+  table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#eaf0f6}
+  code{background:#eef1f5;padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px}
+  .btn{display:inline-block;background:#e9edf2;border:1px solid #9aa6b2;border-radius:3px;padding:4px 12px;font-family:Consolas,monospace;font-size:13px}
+  .tag{font-size:12px;border-radius:10px;padding:1px 8px;color:#fff}
+  .ok{background:var(--ok)} .bad{background:var(--bad)} .info{background:var(--info)}
+  .note{background:#fff8e1;border-left:4px solid #f0b429;padding:8px 12px;margin:10px 0;font-size:14px}
+  ol li,ul li{margin:4px 0}
+  footer{text-align:center;color:#6b7280;font-size:13px;padding:20px}
+  html{scroll-behavior:smooth}
+  section{scroll-margin-top:64px}
+  @media(max-width:640px){
+    nav{position:static}
+    section{padding:16px 14px;scroll-margin-top:8px}
+    main{padding:10px}
+    table{display:block;overflow-x:auto}
+    code{overflow-wrap:anywhere}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>GOWELMART Automation</h1>
+  <p>Excel macro guide: Sales Automation, Receipt Automation and GF vs Tally Check</p>
+</header>
+<nav><div class="in">
+  <a href="#overview">Overview</a><a href="#setup">One-time setup</a><a href="#sales">Sales Automation</a>
+  <a href="#receipt">Receipt Automation</a><a href="#check">GF vs Tally Check</a><a href="#trouble">Troubleshooting</a>
+</div></nav>
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>All three automations live in <b>one macro-enabled workbook (.xlsm)</b>. The <b>Control</b> sheet is the front page. Each team uses its own section of buttons.</p>
+  <table>
+    <tr><th>Control sheet section</th><th>Buttons</th><th>VBA module</th></tr>
+    <tr><td><b>SALES AUTOMATION</b></td><td>1. Create Tally Sales File &middot; 2. Create Journal &middot; Change TDL Template file</td><td>Module1 (TallySales)</td></tr>
+    <tr><td><b>RECEIPT AUTOMATION</b></td><td>Create Receipt TDL File</td><td>Module3 (TallyReceipt)</td></tr>
+    <tr><td><b>GF vs TALLY CHECK</b></td><td>GF vs Tally Check &middot; Clear Check Results</td><td>Module2 (GFTallyCheck)</td></tr>
+  </table>
+</section>
+
+<section id="setup">
+  <h2>One-time setup</h2>
+  <ol>
+    <li>Open the workbook (<code>.xlsm</code>) and click <b>Enable Content</b>.</li>
+    <li>Press <b>Alt+F11</b>. Remove any old modules (right-click, Remove, choose <b>No</b> when asked to export).</li>
+    <li><b>Insert &rarr; Module</b> and paste the full code of <code>1_Module1_TallySales.txt</code>.</li>
+    <li><b>Insert &rarr; Module</b> and paste <code>2_Module2_GFTallyCheck.txt</code>.</li>
+    <li><b>Insert &rarr; Module</b> and paste <code>3_Module3_TallyReceipt.txt</code>.</li>
+    <li><b>Debug &rarr; Compile VBAProject</b>. It must finish without an error message.</li>
+    <li>Save with <b>Ctrl+S</b> as <b>Excel Macro-Enabled Workbook (.xlsm)</b>.</li>
+    <li>Press <b>Alt+F8</b>, select <code>SetupButtons</code> and click Run. The Control sheet is built with all buttons.</li>
+  </ol>
+  <div class="note">Every macro name must appear only once in the Alt+F8 list. If a name appears twice, an old module is still there. Remove it.</div>
+</section>
+
+<section id="sales">
+  <h2>Sales Automation</h2>
+  <h3>Button 1: Create Tally Sales File</h3>
+  <p>Converts the daily GF reports into the Tally TDL import Excel (<code>TDL_Sales_&lt;date&gt;_&lt;time&gt;.xlsx</code>).</p>
+  <table>
+    <tr><th>You select</th><th>Used for</th></tr>
+    <tr><td>3112 Sales Detail (CSV)</td><td>Bill lines: item, quantity, rate, customer, remarks, GST number</td></tr>
+    <tr><td>Customer Master (<code>SD Address New Book</code> sheet)</td><td>Matching customers by GST first, then by cleaned name</td></tr>
+    <tr><td>3093 Sales Register (Yes/No)</td><td>IRN, matched by Bill PK</td></tr>
+    <tr><td>3126 Sales Return - Itemwise (Cancel = no returns today)</td><td>Sales returns added below the sales rows</td></tr>
+    <tr><td>TDL template (remembered after the first time)</td><td>Output layout</td></tr>
+  </table>
+  <h3>Output sheets</h3>
+  <p><b>Base</b>, <b>New GST Customers</b>, <b>Not Matched</b>, <b>Invoice Map</b>, <b>IRN List</b>.</p>
+  <h3>Main rules</h3>
+  <ul>
+    <li>Voucher type is <code>Sales</code>. Product is <code>ItemCode_ItemName</code>. Tax is 18%. Taxable = amount &times; 100 / 118.</li>
+    <li>GST number blank or starting with 33: <b>LOCAL SALES</b> (CGST 9% + SGST 9%). Any other GST number: <b>IGST SALES</b> 18%.</li>
+    <li>Customer names GOWELMART / GOWELMART MOUNTROAD become <code>GOWELMART SALES</code>.</li>
+    <li>Narration: <code>BillNo_District</code> followed by <code>IRN: ...</code> when the Sales Register is attached.</li>
+    <li>Bill of Supply holds only the locality (town). For no-GST customers it is the district from the bill remarks. If nothing is found it is <code>Chennai</code>.</li>
+    <li>The same bill, same item code and same rate are merged into <b>one line</b>. Quantity is summed and the tax is recalculated.</li>
+    <li>Pty_Name colour: <span class="tag ok">green</span> matched to the master, <span class="tag bad">red</span> not matched. Light yellow marks rows filled from the GST portal.</li>
+  </ul>
+  <h3>Sales returns (from the 3126 report)</h3>
+  <ul>
+    <li>Amounts stay <b>positive</b> and the voucher type stays <code>Sales</code>. InvNo is the SR number.</li>
+    <li>Narration example: <code>SR29 against CR1017</code>. The same item in one return is merged.</li>
+    <li>Export the 3126 report for <b>one day only</b>. A multi-day export adds old returns. The final message shows the return dates.</li>
+  </ul>
+  <h3>Button 2: Create Journal</h3>
+  <p>Uses the file made by button 1. One voucher per bill, only for districts ending with <b>GWM</b>. Voucher type is <code>Auto Journal</code>. The voucher number continues automatically from the Settings sheet. Return (SR) rows are skipped. Output sheets: <b>Journal</b> and <b>District Summary</b>.</p>
+  <h3>Change TDL Template file</h3>
+  <p>Forgets the saved template. The next run of button 1 asks for it again.</p>
+</section>
+
+<section id="receipt">
+  <h2>Receipt Automation</h2>
+  <p>Button: <span class="btn">Create Receipt TDL File</span>. Builds the Tally receipt / payment import file from Tally <b>Ledger Vouchers</b> exports.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>In Tally, export the ledger vouchers of <b>each</b> cash / bank ledger separately (cash and every bank account). A combined export of several ledgers cannot show the bank, so the macro skips it.</li>
+    <li>Click the button and select <b>all</b> files together (Ctrl+click).</li>
+    <li>Enter the <b>From date</b> and <b>To date</b>.</li>
+    <li>Enter the <b>last RECEIPT voucher number</b> and the <b>last PAYMENT voucher number</b> in Tally. New numbers start from the next number. Leave a box blank to keep Tally's own numbers.</li>
+  </ol>
+  <h3>Bank name mapping</h3>
+  <p>The macro changes the main cash and bank ledger names to the names used in the TDL file. Any other ledger name is kept as it is.</p>
+  <h3>Output sheets</h3>
+  <table>
+    <tr><th>Sheet</th><th>Columns</th></tr>
+    <tr><td><b>RECEIPT</b></td><td>DATE, REC NO, BANK/CASH, CREDIT ACCOUNT, AMOUNT, CHEQUE NO, TALLY VCH NO</td></tr>
+    <tr><td><b>PAYMENT</b></td><td>DATE, PAY NO, BANK/CASH, DEBIT ACCOUNT, AMOUNT, CHEQUE NO, TALLY VCH NO</td></tr>
+    <tr><td><b>Skipped</b></td><td>Contra and Journal vouchers (they are not receipts or payments)</td></tr>
+  </table>
+  <ul>
+    <li>Rows are sorted by bank, with Cash last. Inside each bank by date, then number.</li>
+    <li>Party names are kept exactly as they are in Tally (no change to B2B names).</li>
+    <li>The <b>TALLY VCH NO</b> column keeps the original Tally number for reference. Delete it if you do not need it.</li>
+    <li>The last numbers you enter are remembered and offered as the default next time (the workbook must be saved).</li>
+  </ul>
+</section>
+
+<section id="check">
+  <h2>GF vs Tally Check</h2>
+  <p>Button: <span class="btn">GF vs Tally Check</span>. Compares the GF Sales Register with the Tally Sales Register and, optionally, the Sales Cancelled report.</p>
+  <h3>Steps</h3>
+  <ol>
+    <li>Select the <b>GF Sales Register (3093)</b>, then the <b>Tally Sales Register</b>. The order is detected automatically.</li>
+    <li>Answer <b>Yes</b> to attach the <b>Sales Cancelled Summary (3096)</b>. Unzip it first and select the CSV.</li>
+  </ol>
+  <p>The check runs only up to the last date in the Tally report. Later GF bills are ignored. The GF bill number column can be <code>BillNo(Prefix)</code> or <code>Bill No With Prefix</code>.</p>
+  <h3>Output sheets</h3>
+  <p><b>Summary</b>, <b>Datewise</b>, <b>Billwise</b>, <b>Invoice Check</b> and <b>Cancel Check</b>. Rows with differences are shown in red.</p>
+  <h3>Cancel Check results</h3>
+  <table>
+    <tr><th>Result</th><th>Meaning</th><th></th></tr>
+    <tr><td>OK - cancelled in both</td><td>Not in the GF register and shown as (cancelled) in Tally</td><td><span class="tag ok">OK</span></td></tr>
+    <tr><td>Cancelled in GF, ACTIVE in Tally</td><td>Tally still has it as a normal sale</td><td><span class="tag bad">Problem</span></td></tr>
+    <tr><td>Cancelled in GF but still in GF Sales Register</td><td>The bill is still in the register</td><td><span class="tag bad">Problem</span></td></tr>
+    <tr><td>Cancelled in GF, no entry in Tally (check)</td><td>The number is missing in Tally</td><td><span class="tag bad">Problem</span></td></tr>
+    <tr><td>Cancelled in Tally, NOT in GF cancel report</td><td>Tally shows cancelled, GF cancel report does not list it</td><td><span class="tag bad">Problem</span></td></tr>
+    <tr><td>Info - outside period / other series</td><td>Bill date outside the Tally period, or a different number series</td><td><span class="tag info">Info</span></td></tr>
+  </table>
+  <p><b>Clear Check Results</b> deletes the five result sheets.</p>
+</section>
+
+<section id="trouble">
+  <h2>Troubleshooting</h2>
+  <table>
+    <tr><th>Message</th><th>What to do</th></tr>
+    <tr><td>Cannot run the macro ... may not be available</td><td>The module is missing or the file is not <code>.xlsm</code>. Check Alt+F8 for the macro name, paste the missing module, save as .xlsm and run <code>SetupButtons</code> again. Work in the same saved file every time, not a new Book1.</td></tr>
+    <tr><td>Compile error: Sub or Function not defined</td><td>Only part of a module was pasted. Delete the module content and paste the whole file again.</td></tr>
+    <tr><td>Could not recognise the GF / Tally Sales Register format</td><td>The message names the file that failed. Select the 3093 Sales Register as the GF file and the Tally Sales Register (Date / Particulars / Vch Type / Vch No.) as the Tally file.</td></tr>
+    <tr><td>Receipt file is empty</td><td>Check the From / To dates and that each ledger export was selected.</td></tr>
+  </table>
+</section>
+
+</main>
+<footer>GOWELMART PVT LTD &middot; Automation guide</footer>
+</body>
+</html>
